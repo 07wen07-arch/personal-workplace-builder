@@ -27,8 +27,6 @@ $personal-workplace-builder 检查会计学习工作台，只列出实际复现�
 $personal-workplace-builder 把我已有的阅读工具加入中心，入口文件是……。
 $personal-workplace-builder 以后所有学习类工作台都默认用大字号，请记为长期偏好。
 
-教学场景中，上课与自习二选一，平板与电脑二选一，两组选项可自由搭配。
-
 四、找到成品
 
 默认在用户主目录的 PersonalWorkplaces 文件夹中打开 index.html。中心用于搜索、分类、收藏和打开已登记的项目。新安装时中心为空，确认并完成第一个项目后会出现对应条目。每个项目也可以通过交付时给出的独立入口使用。
