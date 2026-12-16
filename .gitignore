@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+PersonalWorkplaces/
+个人工作台/
+*.zip
+.env

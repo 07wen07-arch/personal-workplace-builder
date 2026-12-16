@@ -1,0 +1,4 @@
+interface:
+  display_name: "个人工作台工厂"
+  short_description: "一句话规划个人工作台，集中确认原型后完成开发、测试和本地登记"
+  default_prompt: "用 $personal-workplace-builder 给我做一个学习工作台，把讲义、笔记和错题放在一起，先看原型。"

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人工作台中心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#202f2b;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+header,main{width:min(1100px,90%);margin:auto}
+header{padding:26px 0;border-bottom:1px solid #cdd7d2;display:flex;align-items:center;gap:12px;letter-spacing:.08em}
+svg{width:32px;height:32px}header span{margin-left:auto;color:#48635a;font-size:13px}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.04em;margin:46px 0 24px}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:30px}
+button,input,select{font:inherit;border:1px solid #d5dcd8;background:white;border-radius:10px;padding:9px 15px;color:inherit;max-width:100%}
+button,select{cursor:pointer}button[aria-pressed=true],a{background:#175949;color:white;border-color:#175949}
+input{margin-left:auto}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin-bottom:36px}
+article,.empty{border:1px solid #d7dfdb;border-radius:18px;padding:24px;background:white;overflow-wrap:anywhere}
+article{display:flex;flex-direction:column;align-items:flex-start}article button{align-self:flex-end;padding:4px 9px;font-size:14px}
+small{color:#47685d;font-weight:600}h2{font-size:22px;margin:8px 0}p{color:#526860;margin:0 0 24px}
+a{margin-top:auto;padding:8px 16px;border-radius:9px;text-decoration:none}
+a:hover,button:hover{box-shadow:0 0 0 3px #a9cfbe}
+.empty{grid-column:1/-1;padding:clamp(20px,5vw,58px);background:linear-gradient(110deg,#e1eee6,#fcfdf9)}
+code{display:block;padding:15px;background:#fff;border-radius:10px;user-select:all}
+@media(max-width:740px){input{order:-1;width:100%}nav{gap:6px}button,select{padding:8px 10px}}
+</style>
+<header><svg viewBox="0 0 32 32" aria-hidden="true" fill="#175949"><rect width="14" height="32" rx="4"/><rect x="18" width="14" height="14" rx="4"/><circle cx="25" cy="25" r="7" fill="#d78c42"/></svg><strong>个人工作台中心</strong><span id="count"></span></header>
+<main><h1>我的工作台</h1>
+<nav><button aria-pressed="true">全部</button><button aria-pressed="false">收藏</button><button aria-pressed="false">最近打开</button>
+<input type="search" aria-label="搜索工作台" placeholder="搜索名称或分类">
+<select aria-label="按分类筛选"><option value="">全部分类</option></select></nav>
+<div id="grid" aria-live="polite"></div><p id="note"></p></main>
+<script>
+const items=__WORKPLACES__
+const grid=document.querySelector('#grid'), query=document.querySelector('input'), category=document.querySelector('select')
+const tabs=[...document.querySelectorAll('nav button')]
+let mode=0, historyData=Object.create(null)
+const key='pwb:'+location.pathname
+try{Object.assign(historyData,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+function store(){
+ try{localStorage.setItem(key,JSON.stringify(historyData))}
+ catch{document.querySelector('#note').textContent='当前浏览器无法保存收藏与最近打开记录。'}
+}
+function add(box,tag,text){
+ const node=document.createElement(tag)
+ node.textContent=text
+ box.append(node)
+ return node
+}
+for(const value of new Set(items.map(x=>x.category))) category.add(new Option(value,value))
+document.querySelector('#count').textContent=items.length+' 个项目'
+function show(){
+ grid.replaceChildren()
+ tabs.forEach((t,i)=>t.setAttribute('aria-pressed',String(i===mode)))
+ const matches=items.filter(x=>(!category.value||x.category===category.value)
+   &&(x.name+' '+x.category).toLowerCase().includes(query.value.trim().toLowerCase())
+   &&(!mode||(mode===1?historyData[x.id]?.star:historyData[x.id]?.last)))
+ matches.sort((a,b)=>mode===2?historyData[b.id].last-historyData[a.id].last:b.updated.localeCompare(a.updated))
+ if(!matches.length){
+  const empty=add(grid,'section','')
+  empty.className='empty'
+  if(!items.length){
+   add(empty,'h2','从第一个工作台开始')
+   add(empty,'p','把下面这句话复制到 Codex，换成你的需求。确认原型并通过验收后，工作台会出现在这里。')
+   add(empty,'code','$personal-workplace-builder 帮我搭建一个整理讲义、笔记和错题的学习工作台。')
+  }else add(empty,'p','这里还没有匹配的工作台。试试切换到全部，或清除筛选。')
+ }
+ for(const x of matches){
+  const card=add(grid,'article',''), state=historyData[x.id]??={}
+  const star=add(card,'button',state.star?'★ 已收藏':'☆ 收藏')
+  star.setAttribute('aria-pressed',String(!!state.star))
+  star.onclick=()=>{state.star=!state.star;store();show()}
+  add(card,'small',x.category+'  ·  '+x.version)
+  add(card,'h2',x.name)
+  add(card,'p','数据保存于 '+x.data)
+  const link=add(card,'a','打开工作台 ↗')
+  link.href=x.entry
+  link.target='_blank'
+  link.rel='noopener noreferrer'
+  link.onclick=()=>{state.last=Date.now();store()}
+ }
+}
+tabs.forEach((t,i)=>t.onclick=()=>{mode=i;show()})
+query.oninput=category.onchange=show
+show()
+</script></html>
